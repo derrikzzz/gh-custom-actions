@@ -45,7 +45,7 @@ stack-playground/
 │   │   └── deploy-s3-javascript/  # JavaScript: `aws s3 sync` to S3, bundled to dist/index.js
 │   ├── workflows/
 │   │   ├── pr.yml                 # Lint, typecheck, test, build on pull requests
-│   │   └── deploy.yml             # Lint/test → build → staging → production (approval gate)
+│   │   └── deploy.yml             # Lint/test → build → deploy to staging
 │   └── dependabot.yml
 ├── public/                        # Static files copied as-is (robots.txt, favicon)
 ├── src/
@@ -79,12 +79,11 @@ and commit `dist/index.js`. PR checks fail if the bundle is out of date.
 
 ## Deployment
 
-Pushes to `main` run `deploy.yml`: lint + typecheck and tests run in parallel, then the site is built and deployed to **staging**, then to **production** after approval (GitHub environment protection rules). AWS access uses OIDC — no long-lived keys are stored.
+Pushes to `main` run `deploy.yml`: lint + typecheck and tests run in parallel, then the site is built and deployed to **staging** — a private S3 bucket served through CloudFront (Origin Access Control) at https://dx51d6ved68dt.cloudfront.net. AWS access uses OIDC — no long-lived keys are stored. There is currently no production environment.
 
 Configuration expected in the repository:
 
 | Name                                   | Type     | Purpose                                |
 | -------------------------------------- | -------- | -------------------------------------- |
 | `CLOUDFRONT_DISTRIBUTION_ID_STAGING`   | Secret   | Staging CloudFront cache invalidation  |
-| `CLOUDFRONT_DISTRIBUTION_ID_PROD`      | Secret   | Production CloudFront invalidation     |
 | `VITE_SENTRY_DSN`                      | Variable | Optional; enables Sentry in builds     |

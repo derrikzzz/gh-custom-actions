@@ -86,50 +86,13 @@ jobs:
         id: deploy
         uses: ./.github/actions/deploy-s3-docker
         with:
-          bucket: gha-custom-action-hosting-staging-343218182998
+          bucket: stack-playground-hosting-staging-343218182998
           dist-folder: ./dist
       - name: Output information
         run: echo "Deployed to ${{ steps.deploy.outputs.website-url }}"
       - name: Invalidate CloudFront cache
         env:
           DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_STAGING }}
-        run: |
-          aws cloudfront create-invalidation \
-            --distribution-id "$DISTRIBUTION_ID" \
-            --paths "/*"
-  deploy-prod:
-    #this triggers the approval gate
-    environment: production
-    permissions:
-      id-token: write
-      contents: read
-    # only runs after staging succeeds (dependent on staging)
-    needs: deploy-staging
-    runs-on: ubuntu-latest
-    steps:
-      - name: Get code
-        uses: actions/checkout@v7
-      - name: Get build artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: dist-files
-          path: ./dist
-      - name: Get AWS permissions
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: arn:aws:iam::343218182998:role/github-actions-deploy-role
-          aws-region: us-east-1
-      - name: Deploy site to prod
-        id: deploy
-        uses: ./.github/actions/deploy-s3-docker
-        with:
-          bucket: gha-custom-action-hosting-343218182998
-          dist-folder: ./dist
-      - name: Output information
-        run: echo "Deployed to ${{ steps.deploy.outputs.website-url }}"
-      - name: Invalidate CloudFront cache
-        env:
-          DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_PROD }}
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "$DISTRIBUTION_ID" \
