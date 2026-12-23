@@ -16,7 +16,14 @@ async function run() {
   const s3Uri = `s3://${bucket}`; //inject bucket using backticks and ${}
   core.notice("Deploying to S3"); //log a message to github actions workflow log
   // pass arguments as an array so input values can't inject extra shell arguments; await so failures fail the step
-  await exec.exec("aws", ["s3", "sync", distFolder, s3Uri, "--region", bucketRegion]); //sync command to upload files to s3 bucket
+  await exec.exec("aws", [
+    "s3",
+    "sync",
+    distFolder,
+    s3Uri,
+    "--region",
+    bucketRegion,
+  ]); //sync command to upload files to s3 bucket
   //tells aws cli which local folder should be synchronised with remote s3 bucket, can be executed in regular shell of runner as well
 
   //dynamically generate URL of website hosted in s3 bucket (generate output)

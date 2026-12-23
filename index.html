@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -12,9 +12,15 @@
          - robots: tell crawlers to index this page and follow links
          - canonical: the "official" URL to prevent duplicate content
          ============================================================ -->
-    <meta name="description" content="Learn GitHub Actions CI/CD with a React app — covering custom actions, S3 deployment, testing, and caching." />
+    <meta
+      name="description"
+      content="Learn GitHub Actions CI/CD with a React app — covering custom actions, S3 deployment, testing, and caching."
+    />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://gh-custom-actions.s3-website.amazonaws.com/" />
+    <link
+      rel="canonical"
+      href="https://gh-custom-actions.s3-website.amazonaws.com/"
+    />
 
     <!-- ============================================================
          SEO: Open Graph (og:)
@@ -22,9 +28,15 @@
          LinkedIn, Slack, and other platforms that read og: tags.
          ============================================================ -->
     <meta property="og:title" content="GitHub Actions CI/CD Learning Project" />
-    <meta property="og:description" content="Hands-on project for learning GitHub Actions, custom actions, and AWS S3 deployment." />
+    <meta
+      property="og:description"
+      content="Hands-on project for learning GitHub Actions, custom actions, and AWS S3 deployment."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://gh-custom-actions.s3-website.amazonaws.com/" />
+    <meta
+      property="og:url"
+      content="https://gh-custom-actions.s3-website.amazonaws.com/"
+    />
 
     <!-- ============================================================
          SEO: Twitter Card
@@ -32,8 +44,14 @@
          "summary" shows title + description + small image.
          ============================================================ -->
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="GitHub Actions CI/CD Learning Project" />
-    <meta name="twitter:description" content="Hands-on project for learning GitHub Actions, custom actions, and AWS S3 deployment." />
+    <meta
+      name="twitter:title"
+      content="GitHub Actions CI/CD Learning Project"
+    />
+    <meta
+      name="twitter:description"
+      content="Hands-on project for learning GitHub Actions, custom actions, and AWS S3 deployment."
+    />
 
     <!-- ============================================================
          SEO: Structured Data — JSON-LD
@@ -46,45 +64,45 @@
                    HelpArea.tsx, enabling FAQ rich results on Google.
          ============================================================ -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "GitHub Actions CI/CD Learning Project",
-      "url": "https://gh-custom-actions.s3-website.amazonaws.com/"
-    }
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "GitHub Actions CI/CD Learning Project",
+        "url": "https://gh-custom-actions.s3-website.amazonaws.com/"
+      }
     </script>
 
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is Git?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Git is a version control system, helping you to manage your code and create code snapshots."
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Git?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Git is a version control system, helping you to manage your code and create code snapshots."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is GitHub?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GitHub is a company and online offering, providing you with tons of Git-related services (e.g., cloud repositories)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is GitHub Actions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GitHub Actions is an automation service (or CI / CD service) that helps you automate repository-related workflows and processes."
+            }
           }
-        },
-        {
-          "@type": "Question",
-          "name": "What is GitHub?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "GitHub is a company and online offering, providing you with tons of Git-related services (e.g., cloud repositories)."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is GitHub Actions?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "GitHub Actions is an automation service (or CI / CD service) that helps you automate repository-related workflows and processes."
-          }
-        }
-      ]
-    }
+        ]
+      }
     </script>
   </head>
   <body>

@@ -22,7 +22,10 @@ if (sentryDsn) {
     // Sample 10% of transactions in production, everything in development
     tracesSampleRate: import.meta.env.PROD ? 0.1 : 1.0,
     // Set 'tracePropagationTargets' to control for which URLs distributed tracing should be enabled
-    tracePropagationTargets: ["localhost", /^https:\/\/dx51d6ved68dt\.cloudfront\.net/],
+    tracePropagationTargets: [
+      "localhost",
+      /^https:\/\/dx51d6ved68dt\.cloudfront\.net/,
+    ],
     // Session Replay: record 10% of sessions, and every session with an error
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1.0,
