@@ -1,7 +1,7 @@
-# npm run test - Command Breakdown
+# pnpm test - Command Breakdown
 
 ## Overview
-When you run `npm run test`, you're executing the Vitest testing framework to run all tests in your React application and generate a JSON report of the results.
+When you run `pnpm test`, you're executing the Vitest testing framework to run all tests in your React application and generate a JSON report of the results.
 
 ## Command Flow
 
@@ -11,24 +11,24 @@ When you run `npm run test`, you're executing the Vitest testing framework to ru
   "test": "vitest run"
 }
 ```
-- npm looks up the `test` script in `package.json`
+- pnpm looks up the `test` script in `package.json`
 - Executes `vitest run` command
 
 ### 2. Vitest Configuration Loading
-Vitest reads configuration from `vite.config.js`:
+Vitest reads configuration from `vite.config.ts`:
 ```javascript
 test: {
   globals: true,              // Makes testing globals available
   environment: 'jsdom',       // Simulates browser environment
-  setupFiles: './src/test/setup.js',  // Runs setup before tests
-  reporters: ['json'],        // Output format
+  setupFiles: './src/test/setup.ts',  // Runs setup before tests
+  reporters: ['default', 'json'], // Console output + JSON report
   outputFile: 'test.json'     // Where to save results
 }
 ```
 
 ### 3. Test Environment Setup
 - **JSDOM Environment**: Creates a virtual DOM environment for React component testing
-- **Setup File**: Runs `src/test/setup.js` which imports `@testing-library/jest-dom` for additional matchers
+- **Setup File**: Runs `src/test/setup.ts` which imports `@testing-library/jest-dom/vitest` for additional matchers
 - **Global Configuration**: Makes Vitest globals (`describe`, `it`, `expect`) available without imports
 
 ### 4. Test Discovery
@@ -36,12 +36,12 @@ Vitest automatically finds and runs test files matching these patterns:
 - `**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}`
 - `**/test/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}`
 
-**Found Test File**: `src/components/MainContent.test.jsx`
+**Found Test Files**: `src/test/MainContent.test.tsx`, `src/test/HelpBox.test.tsx`
 
 ### 5. Test Execution
 
 #### Test Suite: MainContent
-Located in: `src/components/MainContent.test.jsx`
+Located in: `src/test/MainContent.test.tsx`
 
 **Test 1: "should render a button"**
 ```javascript
@@ -161,9 +161,9 @@ The generated `test.json` is used in the GitHub workflow:
 
 ## Running Tests
 ```bash
-npm run test          # Run all tests once
-npm run test:watch    # Run tests in watch mode (if configured)
-npm run test:coverage # Run with coverage report (if configured)
+pnpm test             # Run all tests once
+pnpm test:watch       # Run tests in watch mode
+pnpm test:coverage    # Run with coverage report
 ```
 
 This comprehensive testing setup ensures your React components work correctly and maintains code quality throughout development.

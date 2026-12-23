@@ -1,8 +1,9 @@
-FROM python:3.12
-#creates an environment, create container based on python based image (python version 3)
-COPY requirements.txt /requirements.txt
+# slim variant: same Python runtime without the build toolchain, so the image pulls/builds much faster
+FROM python:3.12-slim
 
-RUN pip install -r /requirements.txt
+# copy requirements file into container, and install the packages the python code needs to run
+COPY requirements.txt /requirements.txt
+RUN pip install --no-cache-dir -r /requirements.txt
 
 COPY deployment.py /deployment.py
 
