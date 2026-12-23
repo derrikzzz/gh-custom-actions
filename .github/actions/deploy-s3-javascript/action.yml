@@ -20,6 +20,6 @@ outputs:
 
 
 runs:
-  using: 'node20' # tells github that this is a js custom action, using node runtime
-  main: 'main.js'
+  using: 'node24' # tells github that this is a js custom action, using node runtime
+  main: 'dist/index.js'
   # might need to perform pre and post steps to deploy the website (setup and cleanup)

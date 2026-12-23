@@ -63,7 +63,8 @@ function SideBar({
 
   return (
     <aside
-      className={`fixed top-0 ${positionClasses} h-full ${width} ${bgColor} ${textColor} p-4 transition-transform transform ${transformClasses} ${className}`}
+      aria-hidden={!isOpen}
+      className={`fixed top-0 ${positionClasses} h-full ${width} ${bgColor} ${textColor} p-4 transition-[transform,visibility] ${isOpen ? "visible" : "invisible"} ${transformClasses} ${className}`}
     >
       {showToggleButton && (
         <button
@@ -81,7 +82,7 @@ function SideBar({
         <nav>
           <ul>
             {items.map((item) => (
-              <li key={item.id} className="mb-2">
+              <li key={item.id ?? item.label} className="mb-2">
                 <a
                   href={item.href}
                   onClick={item.onClick}

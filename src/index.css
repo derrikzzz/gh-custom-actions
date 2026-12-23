@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Don't scan CI/action code (e.g. the bundled deploy-s3-javascript action) for class names */
+@source not "../.github";
+
 @layer base {
   html {
     @apply font-sans;

@@ -3,12 +3,21 @@ on:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
+
+# Never run two deployments at once; queue newer pushes instead of cancelling a deploy mid-way
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - name: Get code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Load and Cache dependencies
         id: cache-deps
         uses: ./.github/actions/cached-deps
@@ -16,49 +25,40 @@ jobs:
       - name: Output information
         run: echo "Cache used? ${{ steps.cache-deps.outputs.used-cache }}"
       - name: Lint code
-        run: npm run lint
+        run: pnpm lint
+      - name: Type check
+        run: pnpm typecheck
   test:
     runs-on: ubuntu-latest
     steps:
       - name: Get code
-        uses: actions/checkout@v4
-      - name: Cache dependencies
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm ci
+        uses: actions/checkout@v7
+      - name: Load and cache dependencies
+        uses: ./.github/actions/cached-deps
       - name: Test code
         id: run-tests
-        run: npm run test
+        run: pnpm test
       - name: Upload test report
         if: failure() && steps.run-tests.outcome == 'failure'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-report
           path: test.json
   build:
-    needs: test
+    needs: [lint, test]
     runs-on: ubuntu-latest
     steps:
       - name: Get code
-        uses: actions/checkout@v4
-      - name: Cache dependencies
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm ci
+        uses: actions/checkout@v7
+      - name: Load and cache dependencies
+        uses: ./.github/actions/cached-deps
       - name: Build website
-        run: npm run build
+        run: pnpm build
+        env:
+          # Sentry is only enabled when this repository variable is set
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist-files
           path: dist
@@ -71,14 +71,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get code
-        uses: actions/checkout@v4
-      - name: Get build artifcats
-        uses: actions/download-artifact@v4
+        uses: actions/checkout@v7
+      - name: Get build artifacts
+        uses: actions/download-artifact@v8
         with:
           name: dist-files
           path: ./dist
       - name: Get AWS permissions
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::343218182998:role/github-actions-deploy-role-staging
           aws-region: us-east-1
@@ -91,11 +91,12 @@ jobs:
       - name: Output information
         run: echo "Deployed to ${{ steps.deploy.outputs.website-url }}"
       - name: Invalidate CloudFront cache
+        env:
+          DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_STAGING }}
         run: |
           aws cloudfront create-invalidation \
-          --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_STAGING }} \
-          --paths "/*"
-
+            --distribution-id "$DISTRIBUTION_ID" \
+            --paths "/*"
   deploy-prod:
     #this triggers the approval gate
     environment: production
@@ -107,14 +108,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Get build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist-files
           path: ./dist
       - name: Get AWS permissions
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::343218182998:role/github-actions-deploy-role
           aws-region: us-east-1
@@ -127,15 +128,17 @@ jobs:
       - name: Output information
         run: echo "Deployed to ${{ steps.deploy.outputs.website-url }}"
       - name: Invalidate CloudFront cache
+        env:
+          DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_PROD }}
         run: |
           aws cloudfront create-invalidation \
-            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID_PROD }} \
+            --distribution-id "$DISTRIBUTION_ID" \
             --paths "/*"
   # information:
   #   runs-on: ubuntu-latest
   #   steps:
   #     - name: Get code
-  #       uses: actions/checkout@v4
+  #       uses: actions/checkout@v7
   #     - name: Run custom action
   #       uses: ./.github/actions/deploy-s3-javascript #local action stored in repository, need to check out code first
   #       # need to check out code before using a custom action stored in repository

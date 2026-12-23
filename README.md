@@ -1,165 +1,90 @@
-# Github Actions CI/CD Pipeline Documentation
+# stack-playground
 
-![Deploy](https://github.com/derrikzzz/gh-custom-actions/actions/workflows/deploy.yml/badge.svg)
+![Deploy](https://github.com/derrikzzz/stack-playground/actions/workflows/deploy.yml/badge.svg)
 
-This repository uses Github Actions for automated linting, testing, building and deployment
+A playground for trying out different stacks and technologies. It currently contains a small React + TypeScript site with a GitHub Actions CI/CD pipeline (custom composite, JavaScript and Docker actions) that deploys to AWS S3 + CloudFront.
 
-```
-gh-custom-actions/
-│
-├── .github/                  # GitHub-specific files (actions, workflows, etc.)
-│   ├── actions/              # Custom GitHub Actions (composite, JS, Docker)
-│   │   ├── cached-deps/      # Action to cache and install dependencies
-│   │   ├── deploy-s3-docker/ # Docker-based S3 deploy action
-│   │   └── deploy-s3-javascript/ # JS-based S3 deploy action
-│   └── workflows/            # CI/CD workflow definitions
-│
-├── public/                   # Static public assets (served as-is)
-│   └── vite.svg              # Example static asset
-│
-├── src/                      # Source code for the application
-│   ├── assets/               # Static assets (images, fonts, etc.)
-│   │   └── images/
-│   │       └── logo.png
-│   ├── components/           # React components
-│   │   ├── HelpArea.css
-│   │   ├── HelpArea.jsx
-│   │   ├── HelpBox.css
-│   │   ├── HelpBox.jsx
-│   │   ├── MainContent.jsx
-│   │   └── MainContent.test.jsx
-│   ├── index.css             # Global styles
-│   ├── main.jsx              # App entry point
-│   └── test/                 # Test setup files
-│       └── setup.js
-│
-├── .eslintrc.json            # ESLint configuration
-├── .gitignore                # Git ignore rules
-├── index.html                # Main HTML file
-├── package.json              # Project metadata and dependencies
-├── package-lock.json         # Exact dependency versions
-├── test.json                 # Test report/output
-└── vite.config.js            # Vite build tool configuration
-```
+## Stack
 
-## Custom Actions
+- **App:** React 18, TypeScript, Vite, Tailwind CSS v4
+- **Testing:** Vitest, Testing Library, jsdom
+- **Monitoring:** Sentry (enabled only when `VITE_SENTRY_DSN` is set)
+- **CI/CD:** GitHub Actions, AWS (S3, CloudFront, OIDC role assumption)
+- **Package manager:** pnpm (version pinned in `package.json` → `packageManager`)
 
-### 1. **`cached-deps`**
+## Getting started
 
-Purpose: Installs and cache Node.js dependencies for workflow runs in the future, optimising CI/CD performance and avoiding redundant installs in the process
-
-### 2. **`deploy-s3-javascript`**
-
-Purpose: Defines a javascript-based custom Github Action for deploying a static website to AWS S3 bucket
-
-### 3. **`deploy-s3-docker`**
-
-Purpose: Defines a Docker-based custom Github Action for deploying a static website to AWS S3 bucket using a Docker container
-
-### 4. **`workflows/deploy.yml`**
-
-Purpose: Github Actions workflow that orchestrates the CI/CD pipeline for the project, including linting, testing, building and deploying the site to AWS S3
-
-## npm run test - Command Breakdown Overview
-
-When you run `npm run test`, you're executing the Vitest testing framework to run all tests in your React application and generate a JSON report of the results
-
-## Command Flow
-
-### 1. Package.json Script Execution
-
-```json
-"scripts": {
-  "test": "vitest run"
-}
-```
-
-- npm looks up the `test` script in `package.json`
-- Executes `vitest run` command
-
-### 2. Vitest Configuration Loading
-
-Vitest reads configuration from `vite.config.js`:
-
-```javascript
-test: {
-  globals: true,              // Makes testing globals available
-  environment: 'jsdom',       // Simulates browser environment
-  setupFiles: './src/test/setup.js',  // Runs setup before tests
-  reporters: ['json'],        // Output format
-  outputFile: 'test.json'     // Where to save results
-}
-```
-
-### 3. Test Environment Setup
-
-- **JSDOM Environment**: Creates a virtual DOM environment for React component testing
-- **Setup File**: Runs `src/test/setup.js` which imports `@testing-library/jest-dom` for additional matchers
-- **Global Configuration**: Makes Vitest globals (`describe`, `it`, `expect`) available without imports
-
-### 4. Test Discovery
-
-Vitest automatically finds and runs test files matching these patterns:
-
-- `**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}`
-- `**/test/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}`
-
-**Found Test File**: `src/components/MainContent.test.jsx`
-
-### 5. Component Under Test: MainContent
-
-The component being tested has this behavior:
-
-```javascript
-function MainContent() {
-  const [helpVisible, setHelpVisible] = useState(false);
-
-  function toggleHelp() {
-    setHelpVisible((isVisible) => !isVisible);
-  }
-
-  return (
-    <main>
-      <button onClick={toggleHelp}>{helpVisible ? "Hide" : "Show"} Help</button>
-      {helpVisible && <HelpArea />}
-    </main>
-  );
-}
-```
-
-### 7. Test Result generation
-
-After running all tests, Vitest generates a JSON report which will be saved to test.json
-
-### 8. Testing Libraries Used
-
-**@testing-library/react**: Provides utilities for testing React components
-
-- `render()`: Renders components for testing
-- `screen`: Queries for elements in the virtual DOM
-
-**@testing-library/user-event**: Simulates user interactions
-
-- `userEvent.click()`: Simulates mouse clicks
-
-**@testing-library/jest-dom**: Provides additional matchers
-
-- `toBeInTheDocument()`: Checks if element exists in DOM
-
-## Integration with GitHub Actions
-
-The generated `test.json` is used in the GitHub workflow:
-
-- Uploaded as an artifact if tests fail
-- Provides detailed failure information for debugging
-- Enables automated testing in CI/CD pipeline
-
-## Running Tests
+Requires Node.js 22 (see `.nvmrc`) and pnpm. With Corepack:
 
 ```bash
-npm run test          # Run all tests once
-npm run test:watch    # Run tests in watch mode (if configured)
-npm run test:coverage # Run with coverage report (if configured)
+corepack enable
+pnpm install
+pnpm dev
 ```
 
-Run cat test.json to view contents of passed/pending/failed test suites.
+| Command              | What it does                              |
+| -------------------- | ----------------------------------------- |
+| `pnpm dev`           | Start the Vite dev server                 |
+| `pnpm lint`          | Lint `src/` (`pnpm lint:fix` to auto-fix) |
+| `pnpm typecheck`     | Type-check with `tsc`                     |
+| `pnpm test`          | Run tests once (writes `test.json`)       |
+| `pnpm test:watch`    | Run tests in watch mode                   |
+| `pnpm test:coverage` | Run tests with a coverage report          |
+| `pnpm build`         | Type-check and build to `dist/`           |
+
+See [TEST_BREAKDOWN.md](TEST_BREAKDOWN.md) for a walkthrough of how the test setup works.
+
+## Project structure
+
+```
+stack-playground/
+├── .github/
+│   ├── actions/
+│   │   ├── cached-deps/           # Composite: set up Node + pnpm, install with cached store
+│   │   ├── deploy-s3-docker/      # Docker (Python/boto3): upload dist/ to S3 (used by deploy.yml)
+│   │   └── deploy-s3-javascript/  # JavaScript: `aws s3 sync` to S3, bundled to dist/index.js
+│   ├── workflows/
+│   │   ├── pr.yml                 # Lint, typecheck, test, build on pull requests
+│   │   └── deploy.yml             # Lint/test → build → staging → production (approval gate)
+│   └── dependabot.yml
+├── public/                        # Static files copied as-is (robots.txt, favicon)
+├── src/
+│   ├── assets/images/
+│   ├── components/                # HelpArea, HelpBox, MainContent, Sidebar
+│   ├── test/                      # Tests and Vitest setup
+│   ├── types/
+│   ├── App.tsx
+│   └── main.tsx                   # Entry point, Sentry init
+├── index.html
+├── pnpm-workspace.yaml            # Workspace: root app + deploy-s3-javascript action
+└── vite.config.ts                 # Vite, Tailwind, sitemap and Vitest config
+```
+
+## Custom actions
+
+### `cached-deps`
+Installs pnpm and Node.js (from `.nvmrc`), restores the pnpm store cache keyed on `pnpm-lock.yaml`, and runs `pnpm install --frozen-lockfile`. Output `used-cache` reports whether the cache was hit.
+
+### `deploy-s3-docker`
+Uploads every file in `dist-folder` to the S3 bucket with the right `Content-Type`. Hashed files under `assets/` get a one-year immutable `Cache-Control`; everything else (e.g. `index.html`) gets `no-cache` so new deploys show up immediately.
+
+### `deploy-s3-javascript`
+Runs `aws s3 sync` from `dist-folder` to the bucket. Not currently used by the workflows. Its dependencies are bundled into `dist/index.js` with esbuild, so after changing `main.js` run:
+
+```bash
+pnpm --filter deploy-s3-javascript build
+```
+
+and commit `dist/index.js`. PR checks fail if the bundle is out of date.
+
+## Deployment
+
+Pushes to `main` run `deploy.yml`: lint + typecheck and tests run in parallel, then the site is built and deployed to **staging**, then to **production** after approval (GitHub environment protection rules). AWS access uses OIDC — no long-lived keys are stored.
+
+Configuration expected in the repository:
+
+| Name                                   | Type     | Purpose                                |
+| -------------------------------------- | -------- | -------------------------------------- |
+| `CLOUDFRONT_DISTRIBUTION_ID_STAGING`   | Secret   | Staging CloudFront cache invalidation  |
+| `CLOUDFRONT_DISTRIBUTION_ID_PROD`      | Secret   | Production CloudFront invalidation     |
+| `VITE_SENTRY_DSN`                      | Variable | Optional; enables Sentry in builds     |

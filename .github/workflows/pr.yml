@@ -3,50 +3,47 @@ on:
   pull_request:
     branches:
       - main
+
+permissions:
+  contents: read
+
+# Cancel superseded runs when new commits are pushed to the same PR
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - name: Get code
-        uses: actions/checkout@v4
-      - name: Cache dependencies
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm ci
+        uses: actions/checkout@v7
+      - name: Load and cache dependencies
+        uses: ./.github/actions/cached-deps
       - name: Lint code
-        run: npm run lint
+        run: pnpm lint
+      - name: Type check
+        run: pnpm typecheck
   test:
     runs-on: ubuntu-latest
     steps:
       - name: Get code
-        uses: actions/checkout@v4
-      - name: Cache dependencies
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
-      - name: Install dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: npm ci
+        uses: actions/checkout@v7
+      - name: Load and cache dependencies
+        uses: ./.github/actions/cached-deps
       - name: Test code with coverage
         id: run-tests
-        run: npm run test:coverage
+        run: pnpm test:coverage
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: coverage/
           retention-days: 7
       - name: Upload test report on failure
         if: failure() && steps.run-tests.outcome == 'failure'
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: test-report
           path: test.json
@@ -58,3 +55,17 @@ jobs:
       #     token: ${{ secrets.CODECOV_TOKEN }}
       #     files: ./coverage/coverage-final.json
       #     fail_ci_if_error: false
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get code
+        uses: actions/checkout@v7
+      - name: Load and cache dependencies
+        uses: ./.github/actions/cached-deps
+      - name: Build website
+        run: pnpm build
+      - name: Check deploy-s3-javascript bundle is up to date
+        run: |
+          pnpm --filter deploy-s3-javascript build
+          git diff --exit-code -- .github/actions/deploy-s3-javascript/dist \
+            || (echo "::error::Run 'pnpm --filter deploy-s3-javascript build' and commit dist/index.js" && exit 1)
