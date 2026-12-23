@@ -20401,7 +20401,14 @@ async function run() {
   const distFolder = getInput("dist-folder", { required: true });
   const s3Uri = `s3://${bucket}`;
   notice("Deploying to S3");
-  await exec("aws", ["s3", "sync", distFolder, s3Uri, "--region", bucketRegion]);
+  await exec("aws", [
+    "s3",
+    "sync",
+    distFolder,
+    s3Uri,
+    "--region",
+    bucketRegion
+  ]);
   const websiteUrl = `http://${bucket}.s3-website-${bucketRegion}.amazonaws.com`;
   setOutput("website-url", websiteUrl);
 }

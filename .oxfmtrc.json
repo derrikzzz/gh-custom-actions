@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    ".github/actions/deploy-s3-javascript/dist/**"
+  ]
+}

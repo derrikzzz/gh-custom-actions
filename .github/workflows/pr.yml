@@ -22,6 +22,8 @@ jobs:
         uses: ./.github/actions/cached-deps
       - name: Lint code
         run: pnpm lint
+      - name: Check formatting
+        run: pnpm format:check
       - name: Type check
         run: pnpm typecheck
   test:

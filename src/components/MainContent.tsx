@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import HelpArea from './HelpArea';
+import HelpArea from "./HelpArea";
 import SideBar from "./Sidebar";
 
 function MainContent() {

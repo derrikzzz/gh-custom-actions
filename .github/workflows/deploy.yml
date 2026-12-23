@@ -26,6 +26,8 @@ jobs:
         run: echo "Cache used? ${{ steps.cache-deps.outputs.used-cache }}"
       - name: Lint code
         run: pnpm lint
+      - name: Check formatting
+        run: pnpm format:check
       - name: Type check
         run: pnpm typecheck
   test:

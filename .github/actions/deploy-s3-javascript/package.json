@@ -1,20 +1,20 @@
 {
   "name": "deploy-s3-javascript",
   "version": "1.0.0",
+  "private": true,
   "description": "",
+  "keywords": [],
+  "license": "ISC",
+  "author": "",
+  "type": "module",
   "main": "dist/index.js",
   "scripts": {
     "build": "esbuild main.js --bundle --platform=node --target=node24 --format=esm --outfile=dist/index.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\""
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/exec": "^3.0.0"
   },
-  "type": "module",
-  "private": true,
   "devDependencies": {
     "esbuild": "^0.28.2"
   }
